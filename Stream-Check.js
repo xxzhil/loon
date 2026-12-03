@@ -13,10 +13,10 @@
  * - ❌ 未解锁:服务明确提示该地区不可用。
  * - ⚠️ 失败:请求超时、被风控拦截或页面结构变化,无法判定——不等于未解锁。
  *
- * 显示格式:横排表格(服务商/状态/地区),8 个服务拆成两张表(每张 4 个),
- * 手机上一张表刚好放得下。已解锁的服务都显示地区:能从服务方拿到地区的
- * 用服务方识别的地区,拿不到的用出口 IP 的归属地(服务方就是按出口 IP
- * 判断地区的,两者一致)。
+ * 显示格式:竖排卡片列表,一行一个服务(图标+名字在左,状态+地区在右),
+ * 顶部一行汇总(✅ X 已解锁 · ❌ Y 未解锁 · ⚠️ Z 失败)。已解锁的服务都
+ * 显示地区:以出口 IP 归属地为准,服务方页面解析的地区只在拿不到出口
+ * 归属地时备用。
  *
  * 用法:在仪表盘长按某个节点或策略,选择本脚本运行 -> 查询该节点的解锁情况;
  *       直接从脚本列表运行 -> 查询当前默认出口。
@@ -93,87 +93,65 @@ function padTo(str, width) {
   return str + spaces;
 }
 
-function buildTextRow(cells, widths) {
-  var parts = [];
-  for (var i = 0; i < cells.length; i++) {
-    parts.push(padTo(cells[i], widths[i]));
+// ---- 卡片列表(点进面板后显示,字体颜色生效) ----
+// 用无边框表格做两列对齐(服务 | 状态+地区),Loon 的 htmlMessage 只保证
+// 字体类样式生效,表格结构本身可正常渲染,视觉上就是一行一个服务的列表。
+function htmlList(results, exitInfo) {
+  var html = '<table style="font-family: Menlo, Consolas, monospace; font-size: 15px; line-height: 2.0; border-collapse: collapse;">';
+  for (var i = 0; i < SERVICES.length; i++) {
+    var s = SERVICES[i];
+    var r = results[s.key] || { state: "unknown" };
+    var color = r.state === "ok" ? "#2B8A3E" : r.state === "no" ? "#E03131" : "#F08C00";
+    var region = regionText(r, exitInfo);
+    html += '<tr><td style="padding: 0 12px 0 0;">' + s.label + '</td>';
+    html += '<td style="color:' + color + '; font-weight:600;">' + shortState(r.state) + '</td>';
+    html += '<td style="padding: 0 0 0 8px; color:#0B7285;">' + region + '</td></tr>';
   }
-  return parts.join("  ");
-}
-
-// ---- HTML 表格(点进面板后显示,字体颜色生效) ----
-function htmlTable(group, results, exitInfo) {
-  var html = '<table style="font-family: Menlo, Consolas, monospace; font-size: 14px; line-height: 1.9; border-collapse: collapse;">';
-  var i, s, r, color;
-  // 服务商行
-  html += '<tr><td style="color:#888;">服务商:</td>';
-  for (i = 0; i < group.length; i++) {
-    html += '<td style="padding: 0 8px;">' + group[i].short + '</td>';
-  }
-  html += '</tr>';
-  // 状态行
-  html += '<tr><td style="color:#888;">状态:</td>';
-  for (i = 0; i < group.length; i++) {
-    s = group[i];
-    r = results[s.key] || { state: "unknown" };
-    color = r.state === "ok" ? "#2B8A3E" : r.state === "no" ? "#E03131" : "#F08C00";
-    html += '<td style="padding: 0 8px; color:' + color + '; font-weight:600;">' + shortState(r.state) + '</td>';
-  }
-  html += '</tr>';
-  // 地区行
-  html += '<tr><td style="color:#888;">地区:</td>';
-  for (i = 0; i < group.length; i++) {
-    s = group[i];
-    r = results[s.key] || { state: "unknown" };
-    html += '<td style="padding: 0 8px; color:#0B7285;">' + regionText(r, exitInfo) + '</td>';
-  }
-  html += '</tr></table>';
+  html += '</table>';
   return html;
 }
 
 function finish(results, exitInfo, anyChecked) {
-  // ---- 纯文本表格(等宽对齐) ----
+  // 统计
+  var okCount = 0, noCount = 0, unkCount = 0;
+  for (var i = 0; i < SERVICES.length; i++) {
+    var r = results[SERVICES[i].key] || { state: "unknown" };
+    if (r.state === "ok") okCount++;
+    else if (r.state === "no") noCount++;
+    else unkCount++;
+  }
+  var summary = "✅ " + okCount + " 已解锁 · ❌ " + noCount + " 未解锁 · ⚠️ " + unkCount + " 失败";
+
+  // 服务标签最大显示宽度(纯文本等宽对齐用)
+  var maxLabelWidth = 0;
+  for (var i = 0; i < SERVICES.length; i++) {
+    maxLabelWidth = Math.max(maxLabelWidth, displayWidth(SERVICES[i].label));
+  }
+
+  // ---- 纯文本列表(等宽对齐) ----
   var textLines = [];
   if (exitInfo) {
     textLines.push("🖥 出口IP:" + exitInfo.ip + " " + flagEmoji(exitInfo.countryCode) + " " + exitInfo.country);
   }
   if (NODE) textLines.push("🚀 节点:" + NODE);
-  var groups = [SERVICES.slice(0, 4), SERVICES.slice(4, 8)];
-  for (var g = 0; g < groups.length; g++) {
-    var group = groups[g];
-    var rowService = ["服务商:"];
-    var rowStatus = ["状态:"];
-    var rowRegion = ["地区:"];
-    for (var i = 0; i < group.length; i++) {
-      var s = group[i];
-      var r = results[s.key] || { state: "unknown" };
-      rowService.push(s.short);
-      rowStatus.push(shortState(r.state));
-      rowRegion.push(regionText(r, exitInfo));
-    }
-    var cols = group.length + 1;
-    var widths = [];
-    for (var c = 0; c < cols; c++) {
-      var w = displayWidth(rowService[c]);
-      w = Math.max(w, displayWidth(rowStatus[c]));
-      w = Math.max(w, displayWidth(rowRegion[c]));
-      widths.push(w);
-    }
-    textLines.push(buildTextRow(rowService, widths));
-    textLines.push(buildTextRow(rowStatus, widths));
-    textLines.push(buildTextRow(rowRegion, widths));
-    if (g === 0) textLines.push("");
+  textLines.push(summary);
+  for (var i = 0; i < SERVICES.length; i++) {
+    var s = SERVICES[i];
+    var r = results[s.key] || { state: "unknown" };
+    var region = regionText(r, exitInfo);
+    var line = padTo(s.label, maxLabelWidth) + "  " + shortState(r.state);
+    if (region) line += " " + region;
+    textLines.push(line);
   }
 
-  // ---- HTML 表格 ----
-  var html = '<div style="font-family: Menlo, Consolas, monospace; font-size: 14px; line-height: 1.9; color: #333;">';
+  // ---- HTML 卡片列表 ----
+  var html = '<div style="font-family: Menlo, Consolas, monospace; font-size: 15px; line-height: 2.0; color: #333;">';
   if (exitInfo) {
     html += '<div>🖥 出口IP:' + exitInfo.ip + ' ' + flagEmoji(exitInfo.countryCode) + ' ' + exitInfo.country + '</div>';
   }
   if (NODE) html += '<div>🚀 节点:' + NODE + '</div>';
-  html += htmlTable(groups[0], results, exitInfo);
-  html += '<div style="height:10px;"></div>';
-  html += htmlTable(groups[1], results, exitInfo);
+  html += '<div><span style="color:#2B8A3E;font-weight:600;">✅ ' + okCount + ' 已解锁</span> · <span style="color:#E03131;font-weight:600;">❌ ' + noCount + ' 未解锁</span> · <span style="color:#F08C00;font-weight:600;">⚠️ ' + unkCount + ' 失败</span></div>';
+  html += htmlList(results, exitInfo);
   html += '</div>';
 
   $done({
