@@ -46,10 +46,12 @@ function shortState(state) {
   return "⚠️ 失败";
 }
 
-// 已解锁才显示地区:优先服务方识别的地区,拿不到则用出口 IP 归属地
+// 已解锁才显示地区:以出口 IP 归属地为准(服务方就是按出口 IP 判断地区的),
+// 服务方页面里解析出的地区只在拿不到出口归属地时才作备用——页面里的
+// locale/gl 等字段常有默认值(如 US),先匹配到默认值会把地区带偏。
 function regionText(r, exitInfo) {
   if (!r || r.state !== "ok") return "";
-  var cc = r.region || (exitInfo && exitInfo.countryCode) || "";
+  var cc = (exitInfo && exitInfo.countryCode) || r.region || "";
   if (!cc) return "";
   return "[" + cc.toUpperCase() + "]";
 }
