@@ -1,9 +1,6 @@
 #!name = App Store 地区切换
 
-#!desc = 一键切到美区：点下面链接直接切，或者运行脚本，弹通知点一下跳 App Store 完成切换。只切换店面浏览，下载仍需美区 Apple ID，用完请切回。
-
-运行链接（点一下直接切到美区）：
-🇺🇸 美国：https://itunes.apple.com/WebObjects/MZStore.woa/wa/resetAndRedirect?dsf=143441&mt=8&url=/WebObjects/MZStore.woa/wa/viewSoftware?mt=8&id=1108187390&cc=us&urlDesc=
+#!desc = 一键切到美区：在配置 → 脚本里运行「美国」，弹通知点一下跳 App Store 完成切换。只切换店面浏览，下载仍需美区 Apple ID，用完请切回。
 
 #!author = Muse
 
