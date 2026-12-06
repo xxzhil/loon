@@ -2,7 +2,7 @@
 #!desc=把独播库、奈飞工厂及其播放 CDN 钉成直连（DIRECT），避免掉进代理兜底被节点带宽卡住。给 Conflux 的 sixian.dbku / sixian.netflixgc 两个扩展包配套使用；规则对全系统生效。独播库的海报图床 image.tmdb.org 在海外，故意不在名单里，让它继续走代理。
 #!author=Muse
 #!homepage=https://github.com/xxzhil/loon
-#!icon=https://status.vyxh.top/direct-icon.png
+#!icon=https://sub.vyxh.top/direct-icon.png
 #!date=2026-11-20
 
 [Rule]

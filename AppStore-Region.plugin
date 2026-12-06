@@ -2,9 +2,18 @@
 
 #!desc = 一键切换 App Store 店面：点一下对应地区，弹一条通知，点通知打开切换链接，跳 App Store 完成切换。只切换店面浏览，下载仍需对应地区 Apple ID，用完请切回。
 
+运行链接（点一下直接切区）：
+🇨🇳 中国：https://itunes.apple.com/WebObjects/MZStore.woa/wa/resetAndRedirect?dsf=143465&mt=8&url=/WebObjects/MZStore.woa/wa/viewSoftware?mt=8&id=1108187390&cc=cn&urlDesc=
+🇭🇰 中国香港：https://itunes.apple.com/WebObjects/MZStore.woa/wa/resetAndRedirect?dsf=143463&mt=8&url=/WebObjects/MZStore.woa/wa/viewSoftware?mt=8&id=1108187390&cc=hk&urlDesc=
+🇯🇵 日本：https://itunes.apple.com/WebObjects/MZStore.woa/wa/resetAndRedirect?dsf=143462&mt=8&url=/WebObjects/MZStore.woa/wa/viewSoftware?mt=8&id=1108187390&cc=jp&urlDesc=
+🇰🇷 韩国：https://itunes.apple.com/WebObjects/MZStore.woa/wa/resetAndRedirect?dsf=143466&mt=8&url=/WebObjects/MZStore.woa/wa/viewSoftware?mt=8&id=1108187390&cc=kr&urlDesc=
+🇺🇸 美国：https://itunes.apple.com/WebObjects/MZStore.woa/wa/resetAndRedirect?dsf=143441&mt=8&url=/WebObjects/MZStore.woa/wa/viewSoftware?mt=8&id=1108187390&cc=us&urlDesc=
+
 #!author = Muse
 
 #!homepage = https://github.com/xxzhil/loon
+
+#!icon = https://sub.vyxh.top/appstore-icon.png
 
 #!date = 2026-12-06
 

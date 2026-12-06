@@ -2,7 +2,7 @@
 #!desc=拦截 PCDN 域名，来源于互联网。如有播放卡顿自行找ai排查
 #!author=https://t.me/Loon0x00
 #!homepage=https://raw.githubusercontent.com/DuoJLa/Loon/main/pcdn-block/PCDN-Block.list
-#!icon=https://status.vyxh.top/pcdn-icon.png
+#!icon=https://sub.vyxh.top/pcdn-icon.png
 [Rule]
 # ===== 派培优 / PPio 系（DuoJLa 原名单）=====
 DOMAIN-SUFFIX,solseedr.cn,REJECT

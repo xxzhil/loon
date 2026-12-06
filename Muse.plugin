@@ -3,6 +3,7 @@
 #!author=Muse
 #!homepage=https://github.com/xxzhil/loon
 #!date=2026-12-02
+#!icon=https://sub.vyxh.top/meta-icon.png
 
 [Rule]
 # 策略 PROXY 是 Loon 插件官方的可变量策略位（见官方插件文档「插件规则可用策略」）：
