@@ -1,0 +1,23 @@
+#!name = App Store 地区切换
+
+#!desc = 一键切换 App Store 店面：点一下对应地区，弹一条通知，点通知打开切换链接，跳 App Store 完成切换。只切换店面浏览，下载仍需对应地区 Apple ID，用完请切回。
+
+#!author = Muse
+
+#!homepage = https://github.com/xxzhil/loon
+
+#!date = 2026-12-06
+
+#!tag = 工具
+
+[Script]
+
+generic then script("https://raw.githubusercontent.com/xxzhil/loon/main/AppStore-Region.js", "CN") with tag="🇨🇳 中国", timeout=30
+
+generic then script("https://raw.githubusercontent.com/xxzhil/loon/main/AppStore-Region.js", "HK") with tag="🇭🇰 中国香港", timeout=30
+
+generic then script("https://raw.githubusercontent.com/xxzhil/loon/main/AppStore-Region.js", "JP") with tag="🇯🇵 日本", timeout=30
+
+generic then script("https://raw.githubusercontent.com/xxzhil/loon/main/AppStore-Region.js", "KR") with tag="🇰🇷 韩国", timeout=30
+
+generic then script("https://raw.githubusercontent.com/xxzhil/loon/main/AppStore-Region.js", "US") with tag="🇺🇸 美国", timeout=30
